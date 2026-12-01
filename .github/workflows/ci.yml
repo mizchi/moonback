@@ -43,6 +43,9 @@ jobs:
       - name: Check warnings
         run: moon check --deny-warn
 
+      - name: Build examples in release mode
+        run: moon build --target native --release --deny-warn
+
       - name: Run tests
         run: moon test --deny-warn
 

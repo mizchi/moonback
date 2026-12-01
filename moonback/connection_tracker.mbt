@@ -3,7 +3,7 @@ priv suberror ClientDisconnected
 
 ///|
 priv struct CloseHandler {
-  id : Int
+  id : Int32
   handler : () -> Unit
 }
 
@@ -12,7 +12,7 @@ priv struct TrackedServerConnection {
   conn : @http.ServerConnection
   mut client_disconnected : Bool
   mut unusable : Bool
-  mut next_close_handler_id : Int
+  mut next_close_handler_id : Int32
   mut close_handlers : Array[CloseHandler]
 }
 
@@ -101,10 +101,10 @@ async fn TrackedServerConnection::read_request(
 ///|
 async fn TrackedServerConnection::send_response(
   self : TrackedServerConnection,
-  code : Int,
+  code : Int32,
   reason : String,
-  extra_headers? : @http.Headers = Map([]),
-  cookies? : Array[@http.Cookie] = [],
+  extra_headers~ : @http.Headers = Map([]),
+  cookies~ : Array[@http.Cookie] = [],
 ) -> Unit {
   errdefer self.notify_unusable()
   self.conn.send_response(code, reason, extra_headers~, cookies~) catch {
@@ -159,7 +159,7 @@ async fn TrackedServerConnection::flush(self : TrackedServerConnection) -> Unit 
 
 ///|
 impl @io.Reader for TrackedServerConnection with fn _get_internal_buffer(self) {
-  self.conn._get_internal_buffer()
+  @io.Reader::_get_internal_buffer(self.conn)
 }
 
 ///|
@@ -170,7 +170,7 @@ impl @io.Reader for TrackedServerConnection with fn _direct_read(
   max_len~,
 ) {
   errdefer self.notify_unusable()
-  self.conn._direct_read(buf, offset~, max_len~) catch {
+  @io.Reader::_direct_read(self.conn, buf, offset~, max_len~) catch {
     @io.ReaderClosed | @os_error.OSError(_) => {
       self.notify_client_disconnected()
       raise ClientDisconnected

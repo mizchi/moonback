@@ -139,7 +139,7 @@ fn is_history_fallback_candidate(path : String) -> Bool {
   guard path != "" else { return true }
   let last_segment = match path.rev_find("/") {
     Some(index) => path[index + 1:]
-    None => path.view()
+    None => path.exact_view()
   }
   !last_segment.contains_char('.')
 }
@@ -149,7 +149,7 @@ async fn send_file(
   req : @moonback.Request,
   res : @moonback.Responder,
   file_path : String,
-  on_missing? : @moonback.Handler = default_missing_handler,
+  on_missing~ : @moonback.Handler = default_missing_handler,
 ) -> Unit {
   try {
     let file = @fs.open(file_path, mode=ReadOnly)
@@ -187,8 +187,8 @@ fn history_fallback_responder(
 ///|
 pub fn new(
   root~ : String,
-  rewrite_trailing_slash_index? : Bool = false,
-  history_fallback? : String? = None,
+  rewrite_trailing_slash_index~ : Bool = false,
+  history_fallback~ : String? = None,
 ) -> @moonback.Middleware {
   static_middleware(
     Directory(root),
